@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thanh Vo — Data & Finance Analyst</title>
+  <style>
+    :root {
+      --navy: #0a1628;
+      --navy-mid: #112240;
+      --blue: #1e3a5f;
+      --accent: #00c2cb;
+      --accent2: #4fc3f7;
+      --gold: #f0b429;
+      --text: #ccd6f6;
+      --text-dim: #8892b0;
+      --white: #e6f1ff;
+      --card-bg: #112240;
+      --border: rgba(0,194,203,0.2);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--navy);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(10,22,40,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 5%;
+      height: 60px;
+    }
+    .nav-logo {
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--text-dim); text-decoration: none;
+      font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 80px 10% 60px;
+      position: relative; overflow: hidden;
+    }
+    .hero-grid {
+      position: absolute; inset: 0; opacity: 0.04;
+      background-image:
+        linear-gradient(var(--accent) 1px, transparent 1px),
+        linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+    .hero-inner {
+      position: relative; z-index: 1;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      gap: 5%; width: 100%;
+    }
+    .hero-content { flex: 1 1 0; min-width: 0; }
+    .hero-photo-wrap {
+      flex: 0 0 32%;
+      max-width: 340px;
+      aspect-ratio: 3/4;
+      position: relative;
+    }
+    .hero-photo-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--gold));
+      z-index: 0;
+    }
+    .hero-photo-wrap::after {
+      content: '';
+      position: absolute;
+      top: 14px; left: 14px; right: -14px; bottom: -14px;
+      border: 1px solid rgba(0,194,203,0.25);
+      border-radius: 12px;
+      z-index: -1;
+    }
+    .hero-photo-inner {
+      position: relative; z-index: 1;
+      width: 100%; height: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .hero-photo {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 15%;
+      display: block;
+      transform: scale(1.15);
+      transform-origin: center 15%;
+    }
+    .hero-tag {
+      display: inline-block;
+      color: var(--accent); font-size: 0.85rem; letter-spacing: 0.15em;
+      text-transform: uppercase; margin-bottom: 1rem;
+      border: 1px solid var(--accent); padding: 4px 12px; border-radius: 2px;
+    }
+    h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 800; color: var(--white);
+      line-height: 1.1; margin-bottom: 1rem;
+    }
+    h1 span { color: var(--accent); }
+    .hero-subtitle {
+      font-size: 1.15rem; color: var(--text-dim);
+      margin-bottom: 2rem; max-width: 540px;
+    }
+    .hero-contacts {
+      display: flex; flex-wrap: wrap; gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .contact-chip {
+      display: flex; align-items: center; gap: 0.4rem;
+      color: var(--text); font-size: 0.9rem;
+      background: rgba(0,194,203,0.08);
+      border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 4px;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .contact-chip:hover { background: rgba(0,194,203,0.18); border-color: var(--accent); }
+    .contact-chip svg { width:14px; height:14px; fill: var(--accent); }
+
+    .hero-stats {
+      display: flex; gap: 2.5rem; flex-wrap: wrap;
+    }
+    .stat { border-left: 2px solid var(--accent); padding-left: 1rem; }
+    .stat-num {
+      font-size: 1.8rem; font-weight: 800; color: var(--white); line-height: 1;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    /* ── SECTIONS ── */
+    section { padding: 80px 10%; }
+    .section-label {
+      display: flex; align-items: center; gap: 1rem;
+      color: var(--accent); font-size: 0.8rem;
+      text-transform: uppercase; letter-spacing: 0.15em;
+      margin-bottom: 0.5rem;
+    }
+    .section-label::after {
+      content: ''; flex: 1 0 60px; max-width: 200px;
+      height: 1px; background: var(--border);
+    }
+    h2 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      color: var(--white); margin-bottom: 2.5rem; font-weight: 700;
+    }
+
+    /* ── SKILLS ── */
+    #skills { background: var(--navy-mid); }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+    .skill-card {
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 8px; padding: 1.5rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .skill-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .skill-card-title {
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em;
+      color: var(--accent); margin-bottom: 1rem; font-weight: 600;
+    }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tag {
+      background: rgba(0,194,203,0.1); color: var(--text);
+      padding: 4px 10px; border-radius: 3px;
+      font-size: 0.8rem; border: 1px solid rgba(0,194,203,0.2);
+    }
+    .tag.highlight { background: rgba(240,180,41,0.12); color: var(--gold); border-color: rgba(240,180,41,0.3); }
+
+    /* ── EXPERIENCE ── */
+    .timeline { position: relative; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 2px; background: linear-gradient(to bottom, var(--accent), transparent);
+    }
+    .exp-item {
+      padding: 0 0 3rem 2.5rem;
+      position: relative;
+    }
+    .exp-item::before {
+      content: '';
+      position: absolute; left: -5px; top: 6px;
+      width: 12px; height: 12px;
+      border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .exp-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+    .exp-company { font-size: 1.1rem; font-weight: 700; color: var(--white); }
+    .exp-meta {
+      display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .exp-role { color: var(--accent); font-size: 0.9rem; font-style: italic; margin-bottom: 0.25rem; }
+    .exp-date {
+      font-size: 0.78rem; color: var(--text-dim);
+      background: rgba(0,194,203,0.08); border: 1px solid var(--border);
+      padding: 2px 10px; border-radius: 3px; white-space: nowrap;
+    }
+    .exp-location { font-size: 0.78rem; color: var(--text-dim); }
+    .exp-bullets { list-style: none; margin: 0.75rem 0; }
+    .exp-bullets li {
+      position: relative; padding-left: 1.2rem;
+      color: var(--text-dim); font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+    }
+    .exp-bullets li::before {
+      content: '▹'; position: absolute; left: 0;
+      color: var(--accent);
+    }
+    .exp-bullets li strong { color: var(--accent2); font-weight: 600; }
+    .exp-skills-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+    .exp-skill-tag {
+      font-size: 0.72rem; color: var(--accent);
+      background: rgba(0,194,203,0.08);
+      border: 1px solid rgba(0,194,203,0.2);
+      padding: 2px 8px; border-radius: 3px;
+    }
+
+    /* ── EDUCATION ── */
+    #education { background: var(--navy-mid); }
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .edu-card {
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 8px; padding: 1.75rem;
+      position: relative; overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .edu-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .edu-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .edu-school { font-size: 1.05rem; font-weight: 700; color: var(--white); margin-bottom: 0.2rem; }
+    .edu-degree { color: var(--accent); font-size: 0.88rem; margin-bottom: 0.15rem; }
+    .edu-dates { font-size: 0.78rem; color: var(--text-dim); margin-bottom: 1rem; }
+    .edu-location { font-size: 0.78rem; color: var(--text-dim); margin-bottom: 1rem; }
+    .edu-courses { font-size: 0.82rem; color: var(--text-dim); }
+    .edu-courses strong { color: var(--text); }
+
+    /* ── METRICS BAND ── */
+    #metrics {
+      background: linear-gradient(135deg, #0d1f3c 0%, #0a2a2b 100%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 60px 10%;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 2rem; text-align: center;
+    }
+    .metric-item { }
+    .metric-num {
+      font-size: 2.5rem; font-weight: 800;
+      color: var(--accent); line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+    .metric-desc { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #060f1e;
+      text-align: center; padding: 2.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-dim); font-size: 0.85rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--navy); }
+    ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    @media (max-width: 640px) {
+      nav { padding: 0 4%; }
+      .nav-links { display: none; }
+      section { padding: 60px 6%; }
+      #hero { padding: 80px 6% 60px; }
+      .hero-stats { gap: 1.5rem; }
+      .hero-inner { flex-direction: column-reverse; gap: 2.5rem; }
+      .hero-photo-wrap { flex: none; width: 60vw; max-width: 220px; aspect-ratio: 3/4; align-self: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">TV</div>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#metrics">Impact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+  <div class="hero-content">
+    <div class="hero-tag">Open to Opportunities</div>
+    <h1>Thanh <span>Vo</span></h1>
+    <p class="hero-subtitle">
+      Data &amp; Finance Analyst with a passion for turning complex datasets into strategic business decisions.
+      Experienced across financial modeling, supply chain analytics, and predictive modeling.
+    </p>
+    <div class="hero-contacts">
+      <a class="contact-chip" href="tel:3233769572">
+        <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+        (323) 376-9572
+      </a>
+      <a class="contact-chip" href="mailto:tvotri2019@gmail.com">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        tvotri2019@gmail.com
+      </a>
+      <a class="contact-chip" href="https://linkedin.com/in/thanhvotri/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z M4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+        linkedin.com/in/thanhvotri
+      </a>
+      <span class="contact-chip">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        Los Angeles, CA
+      </span>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">$2M+</div>
+        <div class="stat-label">Budget Managed</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">95%</div>
+        <div class="stat-label">Forecast Accuracy</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">500+</div>
+        <div class="stat-label">Invoices / Month</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">40%</div>
+        <div class="stat-label">Efficiency Gain</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-photo-wrap">
+    <div class="hero-photo-inner">
+      <img class="hero-photo" src="image.jpg" alt="Thanh Vo" />
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">Technical Proficiency</div>
+  <h2>Skills &amp; Tools</h2>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <div class="skill-card-title">Data &amp; Analytics</div>
+      <div class="skill-tags">
+        <span class="tag highlight">Python</span>
+        <span class="tag highlight">SQL</span>
+        <span class="tag highlight">SAS</span>
+        <span class="tag highlight">JMP</span>
+        <span class="tag">Predictive Modeling</span>
+        <span class="tag">Statistical Methods</span>
+        <span class="tag">Supply Chain Analytics</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-title">Visualization &amp; BI</div>
+      <div class="skill-tags">
+        <span class="tag highlight">Tableau</span>
+        <span class="tag highlight">Power BI</span>
+        <span class="tag highlight">Excel</span>
+        <span class="tag">Data Visualization</span>
+        <span class="tag">KPI Development</span>
+        <span class="tag">Dashboard Design</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-title">Finance &amp; Accounting</div>
+      <div class="skill-tags">
+        <span class="tag highlight">Financial Modeling</span>
+        <span class="tag highlight">Forecasting</span>
+        <span class="tag">Budgeting</span>
+        <span class="tag">A/P &amp; A/R</span>
+        <span class="tag">Risk Assessment</span>
+        <span class="tag">Financial Reporting</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-title">Software &amp; Platforms</div>
+      <div class="skill-tags">
+        <span class="tag">QuickBooks</span>
+        <span class="tag">Sage</span>
+        <span class="tag">ERP Systems</span>
+        <span class="tag">PLM Systems</span>
+        <span class="tag">Supplier Data Mapping</span>
+        <span class="tag">Process Optimization</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">Career History</div>
+  <h2>Experience</h2>
+  <div class="timeline">
+
+    <div class="exp-item">
+      <div class="exp-header">
+        <div>
+          <div class="exp-company">Robert Half</div>
+          <div class="exp-role">Financial Specialist / Staff Accountant</div>
+          <div class="exp-location">Los Angeles, CA &nbsp;·&nbsp; <em>Project Clients: The People Concern, Lightyear INC., Joseph Cohen Real Estate</em></div>
+        </div>
+        <span class="exp-date">Feb 2024 – Jul 2024</span>
+      </div>
+      <ul class="exp-bullets">
+        <li>Managed accounts receivable including invoicing, payment posting, and reconciling customer accounts across multiple clients.</li>
+        <li>Processed A/P transactions across three clients — reviewed invoices, secured approvals, and prepared payments.</li>
+        <li>Supported month-end and year-end close: journal entries and account reconciliations.</li>
+        <li>Prepared and analyzed <strong>balance sheets, income statements, and cash flow statements</strong> ensuring accurate multi-org reporting.</li>
+      </ul>
+      <div class="exp-skills-row">
+        <span class="exp-skill-tag">Excel</span><span class="exp-skill-tag">QuickBooks</span>
+        <span class="exp-skill-tag">Sage</span><span class="exp-skill-tag">ERP Systems</span>
+        <span class="exp-skill-tag">Financial Reporting</span><span class="exp-skill-tag">Reconciliation</span>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-header">
+        <div>
+          <div class="exp-company">Gambit Events</div>
+          <div class="exp-role">Junior Financial Analyst</div>
+          <div class="exp-location">Los Angeles, CA</div>
+        </div>
+        <span class="exp-date">Aug 2023 – Jan 2024</span>
+      </div>
+      <ul class="exp-bullets">
+        <li>Built financial models for events, increasing <strong>cost efficiency by 15%</strong> and client satisfaction by 20%.</li>
+        <li>Managed a <strong>$2M budget</strong>, achieving a <strong>10% cost reduction</strong> through vendor negotiations.</li>
+        <li>Forecasted event revenues with <strong>95% accuracy</strong>, enhancing strategic planning cycles.</li>
+        <li>Conducted risk assessments for major events, <strong>reducing financial risks by 25%</strong>.</li>
+      </ul>
+      <div class="exp-skills-row">
+        <span class="exp-skill-tag">Financial Modeling</span><span class="exp-skill-tag">Budget Management</span>
+        <span class="exp-skill-tag">Risk Assessment</span><span class="exp-skill-tag">Revenue Forecasting</span>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-header">
+        <div>
+          <div class="exp-company">Ethos Business Partners, Inc.</div>
+          <div class="exp-role">Accounting Intern</div>
+          <div class="exp-location">Boston, MA</div>
+        </div>
+        <span class="exp-date">May 2023 – Aug 2023</span>
+      </div>
+      <ul class="exp-bullets">
+        <li>Prepared <strong>20+ monthly financial statements</strong> including balance sheets, income statements, and cash flows.</li>
+        <li>Supported A/P and A/R processing <strong>500+ invoices per month</strong>.</li>
+        <li>Digitized <strong>1,000+ financial documents</strong>, improving retrieval efficiency by 40%.</li>
+      </ul>
+      <div class="exp-skills-row">
+        <span class="exp-skill-tag">A/P &amp; A/R</span><span class="exp-skill-tag">Financial Statement Prep</span>
+        <span class="exp-skill-tag">Record Keeping</span>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-header">
+        <div>
+          <div class="exp-company">T&amp;L LLC</div>
+          <div class="exp-role">Operations Intern</div>
+          <div class="exp-location">Boston, MA</div>
+        </div>
+        <span class="exp-date">Jan 2023 – Apr 2023</span>
+      </div>
+      <ul class="exp-bullets">
+        <li>Managed bookkeeping for distributors handling <strong>$500K+ annually</strong> with 100% record accuracy.</li>
+        <li>Led operational strategy for a restaurant rebrand, increasing <strong>customer retention by 65%</strong>.</li>
+        <li>Implemented customer success plan driving a <strong>30% improvement in NPS</strong>.</li>
+        <li>Researched market development options to identify strategies that increased market share.</li>
+      </ul>
+      <div class="exp-skills-row">
+        <span class="exp-skill-tag">Bookkeeping</span><span class="exp-skill-tag">Operational Strategy</span>
+        <span class="exp-skill-tag">Market Research</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- METRICS BAND -->
+<section id="metrics">
+  <div class="section-label">By the Numbers</div>
+  <h2>Quantified Impact</h2>
+  <div class="metrics-grid">
+    <div class="metric-item">
+      <div class="metric-num">$2M+</div>
+      <div class="metric-desc">Budget Managed</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">95%</div>
+      <div class="metric-desc">Forecast Accuracy</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">25%</div>
+      <div class="metric-desc">Risk Reduction</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">15%</div>
+      <div class="metric-desc">Cost Efficiency Gain</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">40%</div>
+      <div class="metric-desc">Retrieval Efficiency</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">500+</div>
+      <div class="metric-desc">Invoices Processed / Mo</div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-label">Academic Background</div>
+  <h2>Education</h2>
+  <div class="edu-grid">
+    <div class="edu-card">
+      <div class="edu-school">University of La Verne</div>
+      <div class="edu-degree">M.S. Data Analytics — Supply Chain Analytics Concentration</div>
+      <div class="edu-dates">Aug 2024 – Present &nbsp;·&nbsp; <span>La Verne, CA</span></div>
+      <div class="edu-courses">
+        <strong>Focus Areas:</strong> Supply Chain Analytics · Predictive Modeling · Data Visualization · Advanced Statistical Methods · Python · SQL · SAS · JMP
+      </div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-school">Hult International Business School</div>
+      <div class="edu-degree">Bachelor of Business Administration — Finance</div>
+      <div class="edu-dates">Sept 2019 – May 2023 &nbsp;·&nbsp; <span>Boston, MA</span></div>
+      <div class="edu-courses">
+        <strong>Coursework:</strong> Financial &amp; Managerial Accounting · Corporate Finance · Data Engineering · Mergers &amp; Acquisitions · Financial Markets &amp; Institutions
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p style="margin-bottom:0.5rem;">
+    <strong style="color:var(--white)">Thanh Vo</strong> &nbsp;—&nbsp; Data &amp; Finance Analyst
+  </p>
+  <p>
+    <a href="mailto:tvotri2019@gmail.com">tvotri2019@gmail.com</a>
+    &nbsp;·&nbsp;
+    <a href="https://linkedin.com/in/thanhvotri/" target="_blank">LinkedIn</a>
+    &nbsp;·&nbsp; Los Angeles, CA
+  </p>
+</footer>
+
+<script>
+  // Animate numbers on scroll
+  const animateValue = (el, start, end, suffix, duration) => {
+    let startTime = null;
+    const step = (timestamp) => {
+      if (!startTime) startTime = timestamp;
+      const progress = Math.min((timestamp - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = Math.floor(eased * (end - start) + start);
+      el.textContent = value + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const raw = el.dataset.val;
+        const suffix = el.dataset.suffix || '';
+        animateValue(el, 0, parseInt(raw), suffix, 1200);
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.metric-num').forEach(el => {
+    const text = el.textContent.trim();
+    const match = text.match(/^(\d+)(.*)$/);
+    if (match) {
+      el.dataset.val = match[1];
+      el.dataset.suffix = match[2];
+      el.textContent = '0' + match[2];
+      observer.observe(el);
+    }
+  });
+</script>
+
+</body>
+</html>
