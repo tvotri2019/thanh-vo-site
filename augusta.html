@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>What Wins at Augusta? — Thanh Vo</title>
+<meta name="description" content="Golf analytics case study: which skills separated the 2021 Masters leaderboard, analyzed in Excel." />
+<style>
+/* Matches the main site (index.html): navy background, teal accent, gold highlight, Segoe UI. Dark only, like the main site. */
+:root {
+  --bg: #0a1628; --card: #112240; --ink: #e6f1ff; --ink-2: #ccd6f6; --muted: #8892b0;
+  --rule: rgba(0,194,203,0.2); --grid: #1b2f50; --accent: #00c2cb; --accent-soft: #1d6f7a;
+  --rose: #f0b429; --under: #ff6b6b; --over: #5cc98a; --tip-bg: #e6f1ff; --tip-ink: #0a1628;
+  --pos-1: rgba(0,194,203,0.16); --pos-2: rgba(0,194,203,0.34); --neg-1: rgba(255,107,107,0.14); --neg-2: rgba(255,107,107,0.3);
+  --display: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--body); }
+.topnav { position: sticky; top: 0; z-index: 10; background: rgba(10,22,40,0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule); height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 5%; }
+.topnav .logo { font-size: 1.1rem; font-weight: 700; color: var(--accent); letter-spacing: 0.05em; text-decoration: none; }
+.topnav .back { color: var(--muted); text-decoration: none; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.topnav .back:hover { color: var(--accent); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 48px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(44px, 9vw, 76px); letter-spacing: -0.01em; }
+h2 { font-size: clamp(28px, 5vw, 38px); }
+h3 { font-size: 22px; }
+p { margin: 0; max-width: 66ch; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.stack { display: grid; gap: 16px; }
+.lede { font-size: 19px; color: var(--ink-2); }
+.answer { font-family: var(--display); font-size: clamp(21px, 4vw, 27px); font-weight: 600; color: var(--ink); }
+.answer b { color: var(--accent); font-weight: 700; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; display: grid; gap: 4px; align-content: start; }
+.tile .v { font: 800 32px/1.1 var(--display); color: var(--accent); }
+.tile .l { font-size: 14px; color: var(--ink-2); line-height: 1.4; }
+@media (max-width: 560px) { .tiles { grid-template-columns: 1fr; } }
+
+.finding { display: grid; gap: 16px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.finding .num { font: 500 13px/1 var(--mono); color: var(--accent); letter-spacing: 0.06em; }
+.figure { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 16px 12px; display: grid; gap: 10px; min-width: 0; position: relative; }
+.figure .cap { font-size: 14px; color: var(--ink-2); }
+.figure .src { font: 400 12px/1.4 var(--mono); color: var(--muted); }
+.chart { overflow-x: auto; }
+.chart svg { width: 100%; min-width: 540px; height: auto; display: block; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.line { height: 3px; border-radius: 2px; width: 16px; }
+
+/* chart marks */
+.tick { font: 400 11px var(--mono); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.lab { font: 400 13px var(--body); fill: var(--ink-2); }
+.lab.strong { fill: var(--ink); font-weight: 600; }
+.val { font: 500 12px var(--mono); fill: var(--ink); }
+.gridl { stroke: var(--grid); stroke-width: 1; }
+.base { stroke: var(--rule); stroke-width: 1; }
+.m-accent { fill: var(--accent); } .m-soft { fill: var(--accent-soft); } .m-muted { fill: var(--muted); opacity: .45; }
+.m-rose { fill: var(--rose); }
+.ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ln.a { stroke: var(--accent); } .ln.r { stroke: var(--rose); } .ln.g { stroke: var(--muted); opacity: .55; }
+.dot { stroke: var(--card); stroke-width: 2; }
+.dot.a { fill: var(--accent); } .dot.r { fill: var(--rose); } .dot.g { fill: var(--muted); }
+.hit { fill: transparent; cursor: default; }
+.xhair { stroke: var(--muted); stroke-width: 1; opacity: 0; }
+.tip { position: absolute; pointer-events: none; background: var(--tip-bg); color: var(--tip-ink); font: 400 12px/1.45 var(--body);
+  padding: 7px 9px; border-radius: 4px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); z-index: 2; }
+.tip b { font-weight: 600; }
+
+/* tables */
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+th:first-child, td:first-child { text-align: left; }
+td.mono { font-family: var(--mono); }
+.p2 { background: var(--pos-2); } .p1 { background: var(--pos-1); } .n1 { background: var(--neg-1); } .n2 { background: var(--neg-2); }
+.board td.tp { font: 600 17px var(--display); text-align: center; }
+.board th { text-align: center; } .board th:first-child { text-align: left; }
+.under { color: var(--under); } .over { color: var(--over); } .even { color: var(--ink); }
+
+.notes { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+.notes li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; font-size: 15px; }
+.notes li b { font-weight: 600; }
+@media (max-width: 560px) { .notes li { grid-template-columns: 1fr; gap: 2px; } }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 20px; display: grid; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) { .ln { transition: opacity .15s; } }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="logo" href="index.html">TV</a>
+  <a class="back" href="index.html#projects">← All projects</a>
+</nav>
+
+<div class="wrap">
+  <header class="stack">
+    <div class="eyebrow">Golf analytics case study · Excel</div>
+    <h1>What wins at Augusta?</h1>
+    <p class="lede">Round-by-round Strokes Gained data from the 2021 Masters: 88 players, 284 rounds, one green jacket. I asked which skills separated the leaderboard, and whether anything outside a player's control mattered too.</p>
+    <p class="answer">Short answer: <b>approach play</b>. And the tee-time draw was worth about a stroke.</p>
+    <div class="tiles">
+      <div class="tile"><div class="eyebrow">Approach vs finish</div><div class="v">r = −0.56</div><div class="l">Strongest link to finish position of the 8 stats tested</div></div>
+      <div class="tile"><div class="eyebrow">Early-wave edge</div><div class="v">1.0 stroke</div><div class="l">Better in a player's early round than their late one (p = 0.03)</div></div>
+      <div class="tile"><div class="eyebrow">Winner's approach</div><div class="v">+6.0</div><div class="l">Strokes gained on approach by Hideki Matsuyama over 4 rounds</div></div>
+    </div>
+  </header>
+
+  <section class="stack">
+    <h2>The data and the approach</h2>
+    <p>Each row is one player's round: score, tee time, finish, and <b>Strokes Gained</b> (SG), which measures shots better or worse than the field in that round, split into four parts of the game: off the tee, approach, around the green, and putting. The four parts add up to total SG.</p>
+    <p>I built the analysis in Excel with formulas only (AVERAGEIFS, CORREL, LINEST, TTEST), so every number traces back to the raw rounds. Most tests use the 54 players who made the cut and played all four rounds.</p>
+  </section>
+
+  <section class="finding">
+    <div class="num">FINDING 1</div>
+    <h2>Approach play tracked the leaderboard most closely</h2>
+    <p>For each player I averaged every stat across their rounds and correlated it with finish position. Because a lower finish number is better, a negative correlation means the skill helped. Approach play led, followed by the short game. Driving accuracy had no link at all, which fits a course with wide fairways and little rough.</p>
+    <figure class="figure" style="margin:0">
+      <div class="cap">Correlation with finish position, made-cut players (n = 54). Further left = more linked to a better finish.</div>
+      <div class="chart" id="c-corr"></div>
+      <div class="src">Pearson r · Source: Data Golf round data</div>
+    </figure>
+  </section>
+
+  <section class="finding">
+    <div class="num">FINDING 2</div>
+    <h2>A stroke is a stroke</h2>
+    <p>A regression of finish position on the four SG parts shows each one is worth almost exactly the same: about 13 places per stroke gained per round. No skill is worth more per stroke. Approach mattered most because that is where players differed most, which the standardized coefficient captures.</p>
+    <p>The model's R² is 94%, but that is high by construction: the four parts add up to total SG, which nearly decides score and so finish. The useful result is that the coefficients are equal, not the R².</p>
+    <figure class="figure" style="margin:0">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Skill</th><th>Places per +1 SG/round</th><th>Standardized coef</th><th>p-value</th></tr></thead>
+        <tbody>
+          <tr><td>Approach</td><td class="mono">−13.2</td><td class="mono"><b>−0.72</b></td><td class="mono">&lt; 0.001</td></tr>
+          <tr><td>Putting</td><td class="mono">−13.7</td><td class="mono">−0.64</td><td class="mono">&lt; 0.001</td></tr>
+          <tr><td>Around the green</td><td class="mono">−13.1</td><td class="mono">−0.56</td><td class="mono">&lt; 0.001</td></tr>
+          <tr><td>Off the tee</td><td class="mono">−13.0</td><td class="mono">−0.52</td><td class="mono">&lt; 0.001</td></tr>
+        </tbody>
+      </table></div>
+      <div class="src">OLS via Excel LINEST, n = 54 · standardized = coef × SD(skill) / SD(finish)</div>
+    </figure>
+  </section>
+
+  <section class="finding">
+    <div class="num">FINDING 3</div>
+    <h2>The cut line was drawn on approach too</h2>
+    <p>Comparing only rounds 1 and 2, so both groups played the same rounds, players who made the cut were 4.2 strokes per round better than those who missed. The biggest single gap was approach play, at 1.6 strokes per round.</p>
+    <figure class="figure" style="margin:0">
+      <div class="cap">Strokes gained per round, made cut minus missed cut (rounds 1–2)</div>
+      <div class="chart" id="c-gap"></div>
+      <div class="src">54 made cut vs 34 missed (incl. 1 DQ) · Source: Data Golf round data</div>
+    </figure>
+  </section>
+
+  <section class="finding">
+    <div class="num">FINDING 4</div>
+    <h2>The draw mattered</h2>
+    <p>In rounds 1 and 2, every player teed off once in the early half of the tee sheet and once in the late half. That allows a paired test: compare each player with themselves, which removes skill from the comparison. Early rounds averaged 72.9 and late rounds 73.9. 48 of 88 players scored better early, 33 scored better late, and 7 scored the same.</p>
+    <p>A paired t-test gives p = 0.03. That fits the usual story of firmer greens and more wind in the afternoon, but the data has no weather measurements, and this is one of about 20 tests I ran. It is a result to confirm on other years, not a settled fact.</p>
+    <figure class="figure" style="margin:0">
+      <div class="cap">Early-round score minus late-round score, per player (n = 88)</div>
+      <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Better in early round</span><span><i class="sw" style="background:var(--muted);opacity:.45"></i>Same score</span><span><i class="sw" style="background:var(--rose)"></i>Better in late round</span></div>
+      <div class="chart" id="c-hist"></div>
+      <div class="src">Early = first half of that round's tee times (8:00–10:54 AM); late = 11:06 AM–2:00 PM</div>
+    </figure>
+  </section>
+
+  <section class="finding">
+    <div class="num">FINDING 5</div>
+    <h2>How Matsuyama won</h2>
+    <p>He gained strokes in all four areas over the week, one of only three players who did, but the damage was done from tee to green. His third-round 65 came mostly from +5.6 on approach shots, and it took him from 6th to a lead he never lost. Putting added less than one stroke all week.</p>
+    <figure class="figure" style="margin:0">
+      <div class="cap">Matsuyama's Strokes Gained by round</div>
+      <div class="tbl-wrap"><table id="t-mats"></table></div>
+      <div class="src">Cells shaded green for strokes gained, red for strokes lost</div>
+    </figure>
+    <figure class="figure" style="margin:0">
+      <div class="cap">Position after each round, top 5 finishers plus the 36-hole leader</div>
+      <div class="legend"><span><i class="sw line" style="background:var(--accent)"></i>Matsuyama (1st)</span><span><i class="sw line" style="background:var(--rose)"></i>Rose (led after R1–R2, finished 7th)</span><span><i class="sw line" style="background:var(--muted);opacity:.55"></i>Zalatoris, Schauffele, Spieth, Leishman</span></div>
+      <div class="chart" id="c-lead"></div>
+      <div class="tbl-wrap"><table class="board" id="t-board"></table></div>
+      <div class="src">Score to par after each round, leaderboard style: red under par, green over par</div>
+    </figure>
+  </section>
+
+  <section class="stack">
+    <h2>Limits and next steps</h2>
+    <ul class="notes">
+      <li><b>One tournament</b><span>54 players for most tests. Correlations around ±0.3 are uncertain at this size.</span></li>
+      <li><b>Many tests</b><span>About 20 comparisons at p &lt; 0.05 means roughly one could pass by chance. The tee-wave result needs another year to back it up.</span></li>
+      <li><b>Finish is a rank</b><span>Finish position is ordinal and ties share a number, so treating it as a continuous number is a simplification.</span></li>
+      <li><b>Associations</b><span>These describe one week at one course, not causes.</span></li>
+      <li><b>Next</b><span>Add other Masters years to test whether "approach wins at Augusta" and the early-wave edge hold up.</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <div>Data: round-level data from <a href="https://datagolf.com" target="_blank" rel="noopener">Data Golf</a>, 2021 Masters (event 536). Raw data not redistributed.</div>
+    <div>Analysis by <a href="index.html">Thanh Vo</a>. Built in Microsoft Excel with AI assistance (Claude).</div>
+  </footer>
+</div>
+
+<script>
+const D = {"corr":{"sg_ott":-0.27,"sg_app":-0.56,"sg_arg":-0.48,"sg_putt":-0.2,"driving_dist":-0.23,"driving_acc":0.02,"gir":-0.43,"scrambling":-0.3},
+  "gap":{"sg_ott":0.65,"sg_app":1.58,"sg_arg":0.89,"sg_putt":1.05},
+  "hist":{"-11":1,"-10":1,"-9":1,"-8":4,"-7":1,"-6":7,"-5":7,"-4":6,"-3":7,"-2":3,"-1":10,"0":7,"1":4,"2":8,"3":7,"4":5,"5":3,"6":3,"7":2,"10":1},
+  "lead":[{"player":"Matsuyama, Hideki","pos":[2,6,1,1],"tp":[-3,-4,-11,-10]},{"player":"Zalatoris, Will","pos":[4,2,2,2],"tp":[-2,-6,-7,-9]},{"player":"Schauffele, Xander","pos":[13,12,2,3],"tp":[0,-3,-7,-7]},{"player":"Spieth, Jordan","pos":[8,4,7,3],"tp":[-1,-5,-5,-7]},{"player":"Leishman, Marc","pos":[13,4,2,5],"tp":[0,-5,-7,-6]},{"player":"Rose, Justin","pos":[1,1,2,7],"tp":[-7,-7,-7,-5]}],
+  "mats":{"sg_ott":[0.43,1.29,-1.32,1.0],"sg_app":[0.98,0.29,5.63,-0.91],"sg_arg":[1.79,1.48,1.32,1.01],"sg_putt":[2.31,-1.73,1.8,-1.47],"sg_total":[5.52,1.33,7.43,-0.37],"round_score":[69,71,65,73]}};
+const LABEL = {sg_ott:"SG: Off the tee", sg_app:"SG: Approach", sg_arg:"SG: Around green", sg_putt:"SG: Putting",
+  driving_dist:"Driving distance", driving_acc:"Driving accuracy", gir:"Greens in regulation", scrambling:"Scrambling"};
+const NS = "http://www.w3.org/2000/svg";
+const minus = v => (v < 0 ? "−" : "") + Math.abs(v);
+const sgn = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function mkSvg(id, w, h, label) {
+  const host = document.getElementById(id);
+  const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": label }, host);
+  return { host, s };
+}
+// tooltip shared per figure
+function tipFor(host) {
+  const fig = host.closest(".figure");
+  const t = document.createElement("div"); t.className = "tip"; t.hidden = true; fig.appendChild(t);
+  return {
+    show(html, evt) {
+      t.innerHTML = html; t.hidden = false;
+      const r = fig.getBoundingClientRect();
+      let x = evt.clientX - r.left, y = evt.clientY - r.top;
+      x = Math.max(70, Math.min(r.width - 70, x));
+      t.style.left = x + "px"; t.style.top = y + "px";
+    },
+    hide() { t.hidden = true; }
+  };
+}
+// bar path with 4px rounded data-end, square at baseline
+function hbar(x0, x1, y, h, r = 4) {
+  const dir = x1 >= x0 ? 1 : -1, len = Math.abs(x1 - x0), rr = Math.min(r, len, h / 2);
+  if (len < 0.5) return `M${x0},${y}h${dir * 1}v${h}h${-dir}z`;
+  const xe = x1 - dir * rr;
+  return `M${x0},${y}H${xe}A${rr},${rr} 0 0 ${dir > 0 ? 1 : 0} ${x1},${y + rr}V${y + h - rr}A${rr},${rr} 0 0 ${dir > 0 ? 1 : 0} ${xe},${y + h}H${x0}Z`;
+}
+function vbar(x, w, y0, y1, r = 4) {
+  const rr = Math.min(r, w / 2, Math.abs(y0 - y1));
+  return `M${x},${y0}V${y1 + rr}A${rr},${rr} 0 0 1 ${x + rr},${y1}H${x + w - rr}A${rr},${rr} 0 0 1 ${x + w},${y1 + rr}V${y0}Z`;
+}
+
+// 1. correlation bars
+(function () {
+  const rows = Object.entries(D.corr).sort((a, b) => a[1] - b[1]);
+  const W = 640, rowH = 34, top = 8, H = top + rows.length * rowH + 30, L = 190, R = 600;
+  const { host, s } = mkSvg("c-corr", W, H, "Bar chart of correlation with finish position for 8 stats; approach is strongest at -0.56");
+  const tip = tipFor(host);
+  const x = v => L + (v + 0.8) / 0.9 * (R - L);
+  [-0.8, -0.6, -0.4, -0.2, 0].forEach(v => {
+    el("line", { x1: x(v), x2: x(v), y1: top, y2: H - 26, class: v === 0 ? "base" : "gridl" }, s);
+    el("text", { x: x(v), y: H - 8, "text-anchor": "middle", class: "tick" }, s, v === 0 ? "0" : minus(v.toFixed(1)));
+  });
+  rows.forEach(([k, v], i) => {
+    const y = top + i * rowH + 8, h = 18, best = i === 0;
+    el("text", { x: L - 12, y: y + 13, "text-anchor": "end", class: "lab" + (best ? " strong" : "") }, s, LABEL[k]);
+    el("path", { d: hbar(x(0), x(v), y, h), class: best ? "m-accent" : "m-soft" }, s);
+    const tx = v < 0 ? x(v) - 6 : x(v) + 6;
+    el("text", { x: tx, y: y + 13, "text-anchor": v < 0 ? "end" : "start", class: "val" }, s, minus(v.toFixed(2)));
+    const hit = el("rect", { x: L - 180, y: y - 7, width: R - L + 190, height: rowH, class: "hit" }, s);
+    hit.addEventListener("mousemove", e => tip.show(`<b>${LABEL[k]}</b><br>r = ${minus(v.toFixed(2))}`, e));
+    hit.addEventListener("mouseleave", tip.hide);
+  });
+})();
+
+// 3. made vs missed gap columns
+(function () {
+  const keys = ["sg_ott", "sg_app", "sg_arg", "sg_putt"];
+  const W = 640, H = 260, L = 44, R = 620, T = 16, B = 220, max = 1.8;
+  const { host, s } = mkSvg("c-gap", W, H, "Column chart: made-cut players gained more per round in every area, most on approach (+1.58)");
+  const tip = tipFor(host);
+  const y = v => B - v / max * (B - T);
+  [0, 0.5, 1, 1.5].forEach(v => {
+    el("line", { x1: L, x2: R, y1: y(v), y2: y(v), class: v === 0 ? "base" : "gridl" }, s);
+    el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", class: "tick" }, s, v.toFixed(1));
+  });
+  const band = (R - L) / keys.length, bw = 24;
+  keys.forEach((k, i) => {
+    const v = D.gap[k], cx = L + band * i + band / 2, best = k === "sg_app";
+    el("path", { d: vbar(cx - bw / 2, bw, y(0), y(v)), class: best ? "m-accent" : "m-soft" }, s);
+    el("text", { x: cx, y: y(v) - 8, "text-anchor": "middle", class: "val" }, s, "+" + v.toFixed(2));
+    el("text", { x: cx, y: B + 22, "text-anchor": "middle", class: "lab" + (best ? " strong" : "") }, s, LABEL[k].replace("SG: ", ""));
+    const hit = el("rect", { x: cx - band / 2, y: T, width: band, height: B - T + 30, class: "hit" }, s);
+    hit.addEventListener("mousemove", e => tip.show(`<b>${LABEL[k]}</b><br>Made cut gained ${v.toFixed(2)} more strokes/round`, e));
+    hit.addEventListener("mouseleave", tip.hide);
+  });
+})();
+
+// 4. histogram of early - late
+(function () {
+  const W = 640, H = 250, L = 36, R = 624, T = 14, B = 210, lo = -11, hi = 10, max = 10;
+  const { host, s } = mkSvg("c-hist", W, H, "Histogram of early minus late round score for 88 players; more players scored better early");
+  const tip = tipFor(host);
+  const n = hi - lo + 1, cw = (R - L) / n;
+  const y = v => B - v / max * (B - T);
+  [0, 5, 10].forEach(v => {
+    el("line", { x1: L, x2: R, y1: y(v), y2: y(v), class: v === 0 ? "base" : "gridl" }, s);
+    el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", class: "tick" }, s, v);
+  });
+  for (let d = lo; d <= hi; d++) {
+    const c = D.hist[d] || 0, x = L + (d - lo) * cw;
+    if (c) el("path", { d: vbar(x + 1, cw - 2, y(0), y(c), 3), class: d < 0 ? "m-accent" : d > 0 ? "m-rose" : "m-muted" }, s);
+    if (d % 2 === 0 || d === lo) if (d !== lo) el("text", { x: x + cw / 2, y: B + 18, "text-anchor": "middle", class: "tick" }, s, d > 0 ? "+" + d : minus(d));
+    const hit = el("rect", { x, y: T, width: cw, height: B - T, class: "hit" }, s);
+    const what = d < 0 ? `${Math.abs(d)} stroke${d === -1 ? "" : "s"} better early` : d > 0 ? `${d} stroke${d === 1 ? "" : "s"} better late` : "Same score";
+    hit.addEventListener("mousemove", e => tip.show(`<b>${what}</b><br>${c} player${c === 1 ? "" : "s"}`, e));
+    hit.addEventListener("mouseleave", tip.hide);
+  }
+  el("text", { x: L, y: H - 4, class: "tick" }, s, "← early round better");
+  el("text", { x: R, y: H - 4, "text-anchor": "end", class: "tick" }, s, "late round better →");
+})();
+
+// 5a. Matsuyama scorecard table
+(function () {
+  const t = document.getElementById("t-mats"), m = D.mats;
+  const cols = [["sg_ott", "Off tee"], ["sg_app", "Approach"], ["sg_arg", "Around green"], ["sg_putt", "Putting"], ["sg_total", "Total"]];
+  const shade = v => v >= 2 ? "p2" : v >= 0.5 ? "p1" : v <= -1 ? "n2" : v <= -0.5 ? "n1" : "";
+  let h = "<thead><tr><th>Round</th><th>Score</th>" + cols.map(c => `<th>${c[1]}</th>`).join("") + "</tr></thead><tbody>";
+  for (let i = 0; i < 4; i++) {
+    h += `<tr><td>R${i + 1}</td><td class="mono">${m.round_score[i]}</td>` +
+      cols.map(([k]) => `<td class="mono ${shade(m[k][i])}">${sgn(m[k][i])}</td>`).join("") + "</tr>";
+  }
+  const tot = k => m[k].reduce((a, b) => a + b, 0);
+  h += `<tr><td><b>Week</b></td><td class="mono"><b>${tot("round_score")}</b></td>` +
+    cols.map(([k]) => `<td class="mono"><b>${sgn(tot(k), 1)}</b></td>`).join("") + "</tr></tbody>";
+  t.innerHTML = h;
+})();
+
+// 5b. leaderboard line chart
+(function () {
+  const W = 640, H = 280, L = 40, R = 520, T = 16, B = 240, maxP = 14;
+  const { host, s } = mkSvg("c-lead", W, H, "Line chart of position after each round; Matsuyama moved from 6th after round 2 to 1st after round 3; Rose fell from 1st to 7th");
+  const tip = tipFor(host);
+  const x = i => L + i * (R - L) / 3, y = p => T + (p - 1) / (maxP - 1) * (B - T);
+  [1, 5, 10, 14].forEach(p => {
+    el("line", { x1: L, x2: R, y1: y(p), y2: y(p), class: "gridl" }, s);
+    el("text", { x: L - 10, y: y(p) + 4, "text-anchor": "end", class: "tick" }, s, p === 1 ? "1st" : p);
+  });
+  ["After R1", "After R2", "After R3", "Final"].forEach((t, i) => el("text", { x: x(i), y: B + 26, "text-anchor": "middle", class: "tick" }, s, t));
+  const cls = p => p.startsWith("Matsuyama") ? "a" : p.startsWith("Rose") ? "r" : "g";
+  const order = [...D.lead].sort((a, b) => (cls(a.player) === "g" ? 0 : 1) - (cls(b.player) === "g" ? 0 : 1));
+  order.forEach(pl => {
+    const c = cls(pl.player);
+    el("path", { d: pl.pos.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p)}`).join(""), class: "ln " + c }, s);
+    pl.pos.forEach((p, i) => el("circle", { cx: x(i), cy: y(p), r: c === "g" ? 3.5 : 4.5, class: "dot " + c }, s));
+    if (c !== "g") el("text", { x: R + 12, y: y(pl.pos[3]) + 4, class: "lab strong" }, s, pl.player.split(",")[0] + " · " + (pl.pos[3] === 1 ? "1st" : pl.pos[3] + "th"));
+  });
+  const xh = el("line", { y1: T - 6, y2: B + 6, class: "xhair" }, s);
+  const fmt = v => v === 0 ? "E" : v > 0 ? "+" + v : "−" + Math.abs(v);
+  for (let i = 0; i < 4; i++) {
+    const hit = el("rect", { x: x(i) - (R - L) / 6, y: T - 8, width: (R - L) / 3, height: B - T + 16, class: "hit" }, s);
+    hit.addEventListener("mousemove", e => {
+      xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.style.opacity = 1;
+      const rows = [...D.lead].sort((a, b) => a.pos[i] - b.pos[i])
+        .map(p => `${p.pos[i]}. ${p.player.split(",")[0]} <b>${fmt(p.tp[i])}</b>`).join("<br>");
+      tip.show(`<b>${i === 3 ? "Final" : "After round " + (i + 1)}</b><br>${rows}`, e);
+    });
+    hit.addEventListener("mouseleave", () => { xh.style.opacity = 0; tip.hide(); });
+  }
+})();
+
+// 5c. leaderboard board table
+(function () {
+  const t = document.getElementById("t-board");
+  const cl = v => v < 0 ? "under" : v > 0 ? "over" : "even";
+  const f = v => v === 0 ? "E" : v > 0 ? "+" + v : String(Math.abs(v));
+  let h = "<thead><tr><th>Player</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>Finish</th></tr></thead><tbody>";
+  D.lead.forEach(p => {
+    const [last, first] = p.player.split(", ");
+    h += `<tr><td>${first} ${last}</td>` + p.tp.map(v => `<td class="tp ${cl(v)}">${f(v)}</td>`).join("") +
+      `<td class="mono" style="text-align:center">${p.pos[3] === 3 ? "T3" : p.pos[3] === 5 ? "T5" : p.pos[3]}</td></tr>`;
+  });
+  t.innerHTML = h + "</tbody>";
+})();
+</script>
+</body>
+</html>

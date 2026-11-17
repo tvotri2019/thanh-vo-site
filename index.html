@@ -193,6 +193,47 @@
     }
     .tag.highlight { background: rgba(240,180,41,0.12); color: var(--gold); border-color: rgba(240,180,41,0.3); }
 
+    /* ── PROJECTS ── */
+    #projects { border-bottom: 1px solid var(--border); }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .project-card {
+      background: var(--navy-mid);
+      border: 1px solid var(--border);
+      border-radius: 8px; padding: 1.75rem;
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; gap: 0.9rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .project-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .project-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--gold));
+    }
+    .project-kicker { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-weight: 600; }
+    .project-title { font-size: 1.3rem; font-weight: 700; color: var(--white); line-height: 1.25; }
+    .project-summary { font-size: 0.92rem; color: var(--text-dim); }
+    .project-results { list-style: none; }
+    .project-results li {
+      position: relative; padding-left: 1.2rem;
+      color: var(--text-dim); font-size: 0.88rem; margin-bottom: 0.35rem;
+    }
+    .project-results li::before { content: '▹'; position: absolute; left: 0; color: var(--accent); }
+    .project-results li strong { color: var(--accent2); font-weight: 600; }
+    .project-link {
+      align-self: flex-start; margin-top: auto;
+      color: var(--navy); background: var(--accent);
+      font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em;
+      padding: 8px 16px; border-radius: 4px; text-decoration: none;
+      transition: background 0.2s;
+    }
+    .project-link:hover { background: var(--accent2); }
+    .project-link:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+
     /* ── EXPERIENCE ── */
     .timeline { position: relative; }
     .timeline::before {
@@ -326,6 +367,7 @@
   <div class="nav-logo">TV</div>
   <ul class="nav-links">
     <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
     <li><a href="#experience">Experience</a></li>
     <li><a href="#education">Education</a></li>
     <li><a href="#metrics">Impact</a></li>
@@ -438,6 +480,34 @@
         <span class="tag">Process Optimization</span>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Featured Work</div>
+  <h2>Projects</h2>
+  <div class="projects-grid">
+    <article class="project-card">
+      <div class="project-kicker">Golf Analytics · Case Study</div>
+      <div class="project-title">What Wins at Augusta? The 2021 Masters in Strokes Gained</div>
+      <p class="project-summary">
+        Round-level data for 88 players and 284 rounds, analyzed in Excel to find which skills separated the leaderboard,
+        and whether tee times mattered.
+      </p>
+      <ul class="project-results">
+        <li><strong>Approach play</strong> had the strongest link to finish position (r = −0.56).</li>
+        <li>Regression showed every skill is worth <strong>~13 places per stroke</strong> gained per round.</li>
+        <li>A paired t-test found early-wave rounds about <strong>1 stroke better</strong> (p = 0.03).</li>
+      </ul>
+      <div class="skill-tags">
+        <span class="tag highlight">Excel</span>
+        <span class="tag">Regression</span>
+        <span class="tag">Hypothesis Testing</span>
+        <span class="tag">Data Visualization</span>
+      </div>
+      <a class="project-link" href="augusta.html">Read the case study →</a>
+    </article>
   </div>
 </section>
 
@@ -630,13 +700,15 @@
     });
   }, { threshold: 0.5 });
 
+  // Real values stay in the HTML, so they show before (or without) the animation.
+  // The count-up only starts when a number scrolls into view, and is skipped for reduced motion.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.metric-num').forEach(el => {
     const text = el.textContent.trim();
     const match = text.match(/^(\d+)(.*)$/);
-    if (match) {
+    if (match && !reduceMotion) {
       el.dataset.val = match[1];
       el.dataset.suffix = match[2];
-      el.textContent = '0' + match[2];
       observer.observe(el);
     }
   });
